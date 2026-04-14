@@ -1,0 +1,27 @@
+{
+  "name": "@rozenite-ui-driver/expo-app-sdk55",
+  "version": "0.0.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@rozenite-ui-driver/plugin": "file:../../packages/plugin",
+    "expo": "55.0.15",
+    "expo-dev-client": "55.0.27",
+    "react": "19.2.0",
+    "react-native": "0.83.4",
+    "rozenite-ui-driver-runtime": "file:../../packages/runtime"
+  },
+  "devDependencies": {
+    "@rozenite-ui-driver/babel-plugin": "file:../../packages/babel-plugin",
+    "@rozenite/metro": "^1.7.0",
+    "@types/react": "~19.2.0",
+    "babel-preset-expo": "55.0.17",
+    "rozenite": "^1.7.0"
+  }
+}

@@ -7,3 +7,4 @@ export {
   InstrumentedTouchableOpacity,
   InstrumentedTouchableWithoutFeedback,
 } from "./components";
+export { InstrumentedText } from "./readonly";

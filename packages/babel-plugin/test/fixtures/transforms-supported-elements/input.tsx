@@ -1,6 +1,7 @@
 import {
   Pressable,
   Switch,
+  Text,
   TextInput,
   TouchableHighlight,
   TouchableOpacity,
@@ -17,6 +18,7 @@ export function Example() {
         testID="touchable-without-feedback"
         ref={touchableWithoutFeedbackRef}
       />
+      <Text testID="status.label">Syncing…</Text>
       <TextInput testID="text-input" ref={textInputRef} value={value} />
       <Switch testID="switch" value={enabled} />
     </>

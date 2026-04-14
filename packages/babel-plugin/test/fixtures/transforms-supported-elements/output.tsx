@@ -1,6 +1,7 @@
 import {
   Pressable,
   Switch,
+  Text,
   TextInput,
   TouchableHighlight,
   TouchableOpacity,
@@ -11,6 +12,7 @@ import {
   InstrumentedTouchableOpacity,
   InstrumentedTouchableHighlight,
   InstrumentedTouchableWithoutFeedback,
+  InstrumentedText,
   InstrumentedTextInput,
   InstrumentedSwitch,
 } from "rozenite-ui-driver-runtime";
@@ -31,6 +33,7 @@ export function Example() {
         testID="touchable-without-feedback"
         ref={touchableWithoutFeedbackRef}
       />
+      <InstrumentedText testID="status.label">Syncing…</InstrumentedText>
       <InstrumentedTextInput
         testID="text-input"
         ref={textInputRef}

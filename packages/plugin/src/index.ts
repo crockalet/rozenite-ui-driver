@@ -14,6 +14,8 @@ import {
   focusTool,
   getElement,
   getElementTool,
+  getChangesSince,
+  getChangesSinceTool,
   getRuntimeStatus,
   getRuntimeStatusTool,
   listCapabilities,
@@ -149,6 +151,18 @@ export function useRozeniteUiDriverAgentTools(props: RozeniteUiDriverAgentToolsP
       pluginId,
       toolName: getRuntimeStatusTool.name,
       handler: () => getRuntimeStatus(),
+    }),
+  });
+
+  useRozenitePluginAgentTool({
+    pluginId,
+    enabled: props.enabled,
+    tool: getChangesSinceTool,
+    handler: withAgentInteractionLogging({
+      enabled: logAgentInteractions,
+      pluginId,
+      toolName: getChangesSinceTool.name,
+      handler: (input: { readonly sinceRevision: number }) => getChangesSince(input),
     }),
   });
 }

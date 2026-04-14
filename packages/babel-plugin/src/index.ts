@@ -10,6 +10,7 @@ export const SUPPORTED_COMPONENTS = {
   TouchableOpacity: "InstrumentedTouchableOpacity",
   TouchableHighlight: "InstrumentedTouchableHighlight",
   TouchableWithoutFeedback: "InstrumentedTouchableWithoutFeedback",
+  Text: "InstrumentedText",
   TextInput: "InstrumentedTextInput",
   Switch: "InstrumentedSwitch",
 } as const;

@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Rozenite UI Driver Example SDK 55",
+    "slug": "rozenite-ui-driver-example-sdk55",
+    "version": "1.0.0",
+    "android": {
+      "package": "com.crockalet.rozeniteuidriverexample.sdk55"
+    },
+    "ios": {
+      "bundleIdentifier": "com.crockalet.rozeniteuidriverexample.sdk55"
+    }
+  }
+}

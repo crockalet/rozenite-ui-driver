@@ -1,14 +1,18 @@
 import type { AgentTool } from "@rozenite/agent-bridge";
-import type {
-  UiDriverActionRequest,
-  UiDriverActionResult,
-  UiDriverCapabilityDescriptor,
-  UiDriverCapabilityMap,
-  UiDriverCapabilityReason,
-  UiDriverElementKind,
+import {
+  createActionFeedback,
+  type UiDriverActionFeedback,
+  type UiDriverActionRequest,
+  type UiDriverActionResult,
+  type UiDriverCapabilityDescriptor,
+  type UiDriverCapabilityMap,
+  type UiDriverCapabilityReason,
+  type UiDriverElementKind,
+  type UiDriverElementSnapshot,
 } from "rozenite-ui-driver-runtime/capabilities";
 import {
   getUiDriverRegistry,
+  type UiDriverRegistryChange,
   type UiDriverRegistry,
   type UiDriverRegistryEntry,
 } from "rozenite-ui-driver-runtime/registry";
@@ -57,11 +61,13 @@ export interface UiDriverElementSummary {
   readonly hasDuplicateTestId: boolean;
   readonly capabilities: UiDriverCapabilityMap;
   readonly actionability: UiDriverElementActionability;
+  readonly snapshot: UiDriverElementSnapshot | null;
 }
 
 export interface UiDriverRuntimeStatus {
   readonly pluginId: typeof ROZENITE_UI_DRIVER_PLUGIN_ID;
   readonly ready: boolean;
+  readonly currentRevision: number;
   readonly registeredElementCount: number;
   readonly uniqueTestIdCount: number;
   readonly registeredTestIds: readonly string[];
@@ -104,8 +110,10 @@ export type UiDriverTargetInput =
 export interface UiDriverActionToolResult {
   readonly requestedAction: UiDriverRequestedAction;
   readonly resolution: UiDriverResolutionStatus;
+  readonly currentRevision: number;
   readonly matchedCount: number;
   readonly matches: readonly UiDriverElementSummary[];
+  readonly feedback: UiDriverActionFeedback;
   readonly result?: UiDriverActionResult;
   readonly message: string;
 }
@@ -127,6 +135,14 @@ export interface UiDriverCapabilityListingResult {
   }[];
   readonly actionTools: readonly UiDriverRequestedAction[];
   readonly readOnlyTools: readonly string[];
+}
+
+export interface UiDriverChangesSinceResult {
+  readonly sinceRevision: number;
+  readonly currentRevision: number;
+  readonly changeCount: number;
+  readonly changes: readonly UiDriverRegistryChange[];
+  readonly message: string;
 }
 
 export interface UiDriverPluginMetadata {
@@ -184,6 +200,19 @@ const typeTextSchema: AgentTool["inputSchema"] = {
   },
   required: ["text"],
   oneOf: [{ required: ["elementId"] }, { required: ["selector"] }],
+};
+
+const changesSinceSchema: AgentTool["inputSchema"] = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    sinceRevision: {
+      type: "integer",
+      minimum: 0,
+      description: "Return registry changes recorded after this revision.",
+    },
+  },
+  required: ["sinceRevision"],
 };
 
 export const findElementsTool: AgentTool = {
@@ -261,6 +290,12 @@ export const getRuntimeStatusTool: AgentTool = {
   },
 };
 
+export const getChangesSinceTool: AgentTool = {
+  name: "get-changes-since",
+  description: "Return compact registry deltas recorded after a revision cursor.",
+  inputSchema: changesSinceSchema,
+};
+
 export const ROZENITE_UI_DRIVER_AGENT_TOOLS = [
   findElementsTool,
   getElementTool,
@@ -271,6 +306,7 @@ export const ROZENITE_UI_DRIVER_AGENT_TOOLS = [
   blurTool,
   listCapabilitiesTool,
   getRuntimeStatusTool,
+  getChangesSinceTool,
 ] as const;
 
 function getRegistry(): UiDriverRegistry {
@@ -317,6 +353,7 @@ function toElementSummary(entry: UiDriverRegistryEntry): UiDriverElementSummary 
       focus: toActionabilityDescriptor("focus", entry.capabilities.focus),
       blur: toActionabilityDescriptor("blur", entry.capabilities.blur),
     },
+    snapshot: entry.getSnapshot(),
   };
 }
 
@@ -411,8 +448,10 @@ function createActionToolResult(params: {
   return {
     requestedAction: params.requestedAction,
     resolution: params.resolution,
+    currentRevision: getRegistry().getRevision(),
     matchedCount: params.matches.length,
     matches: params.matches.map(toElementSummary),
+    feedback: params.result?.feedback ?? createActionFeedback(),
     result: params.result,
     message: params.message,
   };
@@ -480,6 +519,7 @@ export function getRuntimeStatus(): UiDriverRuntimeStatus {
   return {
     pluginId: ROZENITE_UI_DRIVER_PLUGIN_ID,
     ready: entries.length > 0,
+    currentRevision: getRegistry().getRevision(),
     registeredElementCount: entries.length,
     uniqueTestIdCount: testIdCounts.size,
     registeredTestIds: [...testIdCounts.keys()],
@@ -543,7 +583,32 @@ export function listCapabilities(): UiDriverCapabilityListingResult {
       description: tool.description ?? "",
     })),
     actionTools: ["press", "type-text", "clear-text", "focus", "blur"],
-    readOnlyTools: ["find-elements", "get-element", "list-capabilities", "get-runtime-status"],
+    readOnlyTools: [
+      "find-elements",
+      "get-element",
+      "list-capabilities",
+      "get-runtime-status",
+      "get-changes-since",
+    ],
+  };
+}
+
+export function getChangesSince(input: {
+  readonly sinceRevision: number;
+}): UiDriverChangesSinceResult {
+  const sinceRevision = Math.max(0, Math.trunc(input.sinceRevision));
+  const currentRevision = getRegistry().getRevision();
+  const changes = getRegistry().getChangesSince(sinceRevision);
+
+  return {
+    sinceRevision,
+    currentRevision,
+    changeCount: changes.length,
+    changes,
+    message:
+      changes.length === 0
+        ? `No registry changes recorded after revision ${sinceRevision}.`
+        : `Found ${changes.length} registry change${changes.length === 1 ? "" : "s"} after revision ${sinceRevision}.`,
   };
 }
 

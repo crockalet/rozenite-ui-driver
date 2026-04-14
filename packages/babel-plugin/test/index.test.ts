@@ -1,7 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { readdirSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
 
 import rozeniteUiDriverBabelPlugin from "../src/index.ts";
 
@@ -12,7 +9,6 @@ const FIXTURE_NAMES = [
   "skips-non-react-native-components",
 ] as const;
 
-const ROOT_DIR = fileURLToPath(new URL("../../../", import.meta.url));
 const BABEL_CORE_PROMISE = loadBabelCore();
 
 async function readFixture(
@@ -23,28 +19,7 @@ async function readFixture(
 }
 
 async function loadBabelCore() {
-  const bunPackagesDirectory = join(ROOT_DIR, "node_modules", ".bun");
-  const babelCoreDirectory = readdirSync(bunPackagesDirectory).find((entry) =>
-    entry.startsWith("@babel+core@"),
-  );
-
-  if (!babelCoreDirectory) {
-    throw new Error("Unable to locate @babel/core in node_modules/.bun");
-  }
-
-  return import(
-    pathToFileURL(
-      join(
-        bunPackagesDirectory,
-        babelCoreDirectory,
-        "node_modules",
-        "@babel",
-        "core",
-        "lib",
-        "index.js",
-      ),
-    ).href
-  );
+  return import(new URL("../../../node_modules/@babel/core/lib/index.js", import.meta.url).href);
 }
 
 async function transform(code: string, fileName: string): Promise<string> {

@@ -1,4 +1,4 @@
-# Expo example app
+# Expo 56 canary example app
 
 This app is the end-to-end demo for the workspace packages:
 
@@ -6,7 +6,7 @@ This app is the end-to-end demo for the workspace packages:
 - `rozenite-ui-driver-runtime`
 - `@rozenite-ui-driver/plugin`
 
-It already mounts `RozeniteUiDriverAgentTools` with `logAgentInteractions`, enables the Babel transform, and wraps Metro with Rozenite.
+It mounts `RozeniteUiDriverAgentTools` with `logAgentInteractions`, enables the Babel transform, and wraps Metro with Rozenite on the Expo 56 canary / React Native 0.85 path.
 
 ## Run it
 
@@ -18,6 +18,8 @@ bun run dev:expo-app
 ```
 
 That starts the Expo server for `examples/expo-app`.
+
+If you want the stable Expo 55 example instead, run `bun run dev:expo-app-sdk55`.
 
 To launch a native client from the app directory:
 

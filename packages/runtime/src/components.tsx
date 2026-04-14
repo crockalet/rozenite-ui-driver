@@ -21,11 +21,14 @@ import {
 import {
   createActionResult,
   createCapabilityMap,
+  createElementSnapshot,
   createSupportedCapability,
   createUnsupportedCapability,
+  type UiDriverActionName,
   type UiDriverActionRequest,
   type UiDriverActionResult,
   type UiDriverCapabilityMap,
+  type UiDriverElementSnapshot,
   type UiDriverElementKind,
 } from "./capabilities";
 import { createUiDriverElementId, getUiDriverRegistry } from "./registry";
@@ -42,6 +45,24 @@ type PressableLikeProps =
   | TouchableOpacityProps
   | TouchableHighlightProps
   | TouchableWithoutFeedbackProps;
+
+type PressableSnapshotState = {
+  readonly pressCountRef: React.MutableRefObject<number>;
+  readonly lastActionRef: React.MutableRefObject<UiDriverActionName | null>;
+};
+
+type PressHandler = (event: GestureResponderEvent) => void;
+
+type TextInputSnapshotState = {
+  readonly valueRef: React.MutableRefObject<string>;
+  readonly focusedRef: React.MutableRefObject<boolean>;
+  readonly lastActionRef: React.MutableRefObject<UiDriverActionName | null>;
+};
+
+type SwitchSnapshotState = {
+  readonly valueRef: React.MutableRefObject<boolean>;
+  readonly lastActionRef: React.MutableRefObject<UiDriverActionName | null>;
+};
 
 function assignRef<T>(ref: React.Ref<T> | undefined, value: T): void {
   if (!ref) {
@@ -77,6 +98,23 @@ function useStableElementId(): string {
   }
 
   return elementIdRef.current;
+}
+
+function useTrackedOnPress(
+  onPress: PressHandler | null | undefined,
+  snapshotState: PressableSnapshotState,
+): PressHandler | undefined {
+  return React.useMemo(() => {
+    if (!onPress) {
+      return undefined;
+    }
+
+    return (event: GestureResponderEvent) => {
+      snapshotState.pressCountRef.current += 1;
+      snapshotState.lastActionRef.current = "press";
+      onPress(event);
+    };
+  }, [onPress, snapshotState.lastActionRef, snapshotState.pressCountRef]);
 }
 
 function createSyntheticEvent<T extends { target: number | string }>(
@@ -174,6 +212,87 @@ function createBlockedResult(
   });
 }
 
+function isTextInputEditable(props: TextInputProps): boolean {
+  return props.editable !== false && props.readOnly !== true;
+}
+
+function createPressableSnapshot(params: {
+  readonly elementId: string;
+  readonly testID: string;
+  readonly kind: UiDriverElementKind;
+  readonly props: PressableLikeProps;
+  readonly capability: UiDriverCapabilityMap["press"];
+  readonly snapshotState: PressableSnapshotState;
+}): UiDriverElementSnapshot {
+  return createElementSnapshot({
+    elementId: params.elementId,
+    testID: params.testID,
+    kind: params.kind,
+    props: {
+      disabled: params.props.disabled === true,
+    },
+    state: {
+      pressCount: params.snapshotState.pressCountRef.current,
+    },
+    feedback: {
+      press: params.capability.reason,
+      lastAction: params.snapshotState.lastActionRef.current,
+    },
+  });
+}
+
+function createTextInputSnapshot(params: {
+  readonly elementId: string;
+  readonly testID: string;
+  readonly props: TextInputProps;
+  readonly capabilities: UiDriverCapabilityMap;
+  readonly snapshotState: TextInputSnapshotState;
+}): UiDriverElementSnapshot {
+  return createElementSnapshot({
+    elementId: params.elementId,
+    testID: params.testID,
+    kind: "text-input",
+    props: {
+      editable: isTextInputEditable(params.props),
+      readOnly: params.props.readOnly === true,
+    },
+    state: {
+      value: params.snapshotState.valueRef.current,
+      focused: params.snapshotState.focusedRef.current,
+    },
+    feedback: {
+      type: params.capabilities.type.reason,
+      focus: params.capabilities.focus.reason,
+      blur: params.capabilities.blur.reason,
+      lastAction: params.snapshotState.lastActionRef.current,
+    },
+  });
+}
+
+function createSwitchSnapshot(params: {
+  readonly elementId: string;
+  readonly testID: string;
+  readonly props: SwitchProps;
+  readonly capability: UiDriverCapabilityMap["press"];
+  readonly snapshotState: SwitchSnapshotState;
+}): UiDriverElementSnapshot {
+  return createElementSnapshot({
+    elementId: params.elementId,
+    testID: params.testID,
+    kind: "switch",
+    props: {
+      disabled: params.props.disabled === true,
+    },
+    state: {
+      value: params.snapshotState.valueRef.current,
+    },
+    feedback: {
+      press: params.capability.reason,
+      lastAction: params.snapshotState.lastActionRef.current,
+    },
+  });
+}
+
 function createPressableCapabilities(props: PressableLikeProps): UiDriverCapabilityMap {
   return createCapabilityMap({
     press: props.disabled
@@ -189,6 +308,7 @@ function performPressableAction(
   props: PressableLikeProps & { readonly testID?: string },
   elementId: string,
   kind: UiDriverElementKind,
+  snapshotState: PressableSnapshotState,
 ): UiDriverActionResult {
   const testID = props.testID ?? "";
 
@@ -211,6 +331,8 @@ function performPressableAction(
     });
   }
 
+  snapshotState.pressCountRef.current += 1;
+  snapshotState.lastActionRef.current = "press";
   props.onPress(createPressEvent());
 
   return createActionResult({
@@ -222,7 +344,7 @@ function performPressableAction(
 }
 
 function createTextInputCapabilities(props: TextInputProps): UiDriverCapabilityMap {
-  const editable = props.editable !== false && props.readOnly !== true;
+  const editable = isTextInputEditable(props);
 
   return createCapabilityMap({
     type: !editable
@@ -240,13 +362,14 @@ function performTextInputAction(
   props: TextInputProps,
   ref: React.RefObject<InstrumentedTextInputRef | null>,
   elementId: string,
+  snapshotState: TextInputSnapshotState,
 ): UiDriverActionResult {
   const testID = props.testID ?? "";
   const kind: UiDriverElementKind = "text-input";
 
   switch (request.action) {
     case "type": {
-      if (props.editable === false || props.readOnly === true) {
+      if (!isTextInputEditable(props)) {
         return createBlockedResult(request, elementId, testID, kind, "not-editable");
       }
 
@@ -261,6 +384,8 @@ function performTextInputAction(
         });
       }
 
+      snapshotState.valueRef.current = request.value;
+      snapshotState.lastActionRef.current = "type";
       props.onChangeText?.(request.value);
       props.onChange?.(createTextInputChangeEvent(request.value));
 
@@ -277,6 +402,8 @@ function performTextInputAction(
       }
 
       ref.current.focus();
+      snapshotState.focusedRef.current = true;
+      snapshotState.lastActionRef.current = "focus";
 
       return createActionResult({
         action: request.action,
@@ -291,6 +418,8 @@ function performTextInputAction(
       }
 
       ref.current.blur();
+      snapshotState.focusedRef.current = false;
+      snapshotState.lastActionRef.current = "blur";
 
       return createActionResult({
         action: request.action,
@@ -318,6 +447,7 @@ function performSwitchAction(
   request: UiDriverActionRequest,
   props: SwitchProps,
   elementId: string,
+  snapshotState: SwitchSnapshotState,
 ): UiDriverActionResult {
   const testID = props.testID ?? "";
   const kind: UiDriverElementKind = "switch";
@@ -341,7 +471,9 @@ function performSwitchAction(
     });
   }
 
-  const nextValue = !props.value;
+  const nextValue = !snapshotState.valueRef.current;
+  snapshotState.valueRef.current = nextValue;
+  snapshotState.lastActionRef.current = "press";
   props.onValueChange?.(nextValue);
   props.onChange?.(createSwitchChangeEvent(nextValue));
 
@@ -358,9 +490,11 @@ function useInstrumentedRegistration(params: {
   readonly testID?: string;
   readonly kind: UiDriverElementKind;
   readonly capabilities: UiDriverCapabilityMap;
+  readonly getSnapshot?: () => UiDriverElementSnapshot | null;
   readonly perform: (request: UiDriverActionRequest) => UiDriverActionResult;
 }): void {
   const registry = getUiDriverRegistry();
+  const getSnapshot = React.useCallback(() => params.getSnapshot?.() ?? null, [params.getSnapshot]);
 
   React.useEffect(() => {
     if (!params.testID) {
@@ -373,9 +507,18 @@ function useInstrumentedRegistration(params: {
       testID: params.testID,
       kind: params.kind,
       capabilities: params.capabilities,
+      getSnapshot,
       perform: params.perform,
     });
-  }, [registry, params.capabilities, params.elementId, params.kind, params.perform, params.testID]);
+  }, [
+    getSnapshot,
+    registry,
+    params.capabilities,
+    params.elementId,
+    params.kind,
+    params.perform,
+    params.testID,
+  ]);
 
   React.useEffect(
     () => () => {
@@ -392,10 +535,34 @@ export const InstrumentedPressable = React.forwardRef<InstrumentedPressableRef, 
   ) {
     const elementId = useStableElementId();
     const capabilities = createPressableCapabilities(props);
+    const pressCountRef = React.useRef(0);
+    const lastActionRef = React.useRef<UiDriverActionName | null>(null);
+    const getSnapshot = React.useCallback(
+      () =>
+        createPressableSnapshot({
+          elementId,
+          testID: props.testID ?? "",
+          kind: "pressable",
+          props,
+          capability: capabilities.press,
+          snapshotState: {
+            pressCountRef,
+            lastActionRef,
+          },
+        }),
+      [capabilities.press, elementId, lastActionRef, pressCountRef, props],
+    );
+    const onPress = useTrackedOnPress(props.onPress ?? undefined, {
+      pressCountRef,
+      lastActionRef,
+    });
     const perform = React.useCallback(
       (request: UiDriverActionRequest) =>
-        performPressableAction(request, props, elementId, "pressable"),
-      [elementId, props],
+        performPressableAction(request, props, elementId, "pressable", {
+          pressCountRef,
+          lastActionRef,
+        }),
+      [elementId, lastActionRef, pressCountRef, props],
     );
 
     useInstrumentedRegistration({
@@ -403,11 +570,13 @@ export const InstrumentedPressable = React.forwardRef<InstrumentedPressableRef, 
       testID: props.testID,
       kind: "pressable",
       capabilities,
+      getSnapshot,
       perform,
     });
 
     return React.createElement(Pressable, {
       ...props,
+      onPress,
       ref: forwardedRef,
     });
   },
@@ -424,10 +593,34 @@ export const InstrumentedTouchableOpacity = React.forwardRef<
 ) {
   const elementId = useStableElementId();
   const capabilities = createPressableCapabilities(props);
+  const pressCountRef = React.useRef(0);
+  const lastActionRef = React.useRef<UiDriverActionName | null>(null);
+  const getSnapshot = React.useCallback(
+    () =>
+      createPressableSnapshot({
+        elementId,
+        testID: props.testID ?? "",
+        kind: "touchable-opacity",
+        props,
+        capability: capabilities.press,
+        snapshotState: {
+          pressCountRef,
+          lastActionRef,
+        },
+      }),
+    [capabilities.press, elementId, lastActionRef, pressCountRef, props],
+  );
+  const onPress = useTrackedOnPress(props.onPress ?? undefined, {
+    pressCountRef,
+    lastActionRef,
+  });
   const perform = React.useCallback(
     (request: UiDriverActionRequest) =>
-      performPressableAction(request, props, elementId, "touchable-opacity"),
-    [elementId, props],
+      performPressableAction(request, props, elementId, "touchable-opacity", {
+        pressCountRef,
+        lastActionRef,
+      }),
+    [elementId, lastActionRef, pressCountRef, props],
   );
 
   useInstrumentedRegistration({
@@ -435,11 +628,13 @@ export const InstrumentedTouchableOpacity = React.forwardRef<
     testID: props.testID,
     kind: "touchable-opacity",
     capabilities,
+    getSnapshot,
     perform,
   });
 
   return React.createElement(TouchableOpacity, {
     ...props,
+    onPress,
     ref: forwardedRef,
   });
 });
@@ -455,10 +650,34 @@ export const InstrumentedTouchableHighlight = React.forwardRef<
 ) {
   const elementId = useStableElementId();
   const capabilities = createPressableCapabilities(props);
+  const pressCountRef = React.useRef(0);
+  const lastActionRef = React.useRef<UiDriverActionName | null>(null);
+  const getSnapshot = React.useCallback(
+    () =>
+      createPressableSnapshot({
+        elementId,
+        testID: props.testID ?? "",
+        kind: "touchable-highlight",
+        props,
+        capability: capabilities.press,
+        snapshotState: {
+          pressCountRef,
+          lastActionRef,
+        },
+      }),
+    [capabilities.press, elementId, lastActionRef, pressCountRef, props],
+  );
+  const onPress = useTrackedOnPress(props.onPress ?? undefined, {
+    pressCountRef,
+    lastActionRef,
+  });
   const perform = React.useCallback(
     (request: UiDriverActionRequest) =>
-      performPressableAction(request, props, elementId, "touchable-highlight"),
-    [elementId, props],
+      performPressableAction(request, props, elementId, "touchable-highlight", {
+        pressCountRef,
+        lastActionRef,
+      }),
+    [elementId, lastActionRef, pressCountRef, props],
   );
 
   useInstrumentedRegistration({
@@ -466,11 +685,13 @@ export const InstrumentedTouchableHighlight = React.forwardRef<
     testID: props.testID,
     kind: "touchable-highlight",
     capabilities,
+    getSnapshot,
     perform,
   });
 
   return React.createElement(TouchableHighlight, {
     ...props,
+    onPress,
     ref: forwardedRef,
   });
 });
@@ -486,10 +707,34 @@ export const InstrumentedTouchableWithoutFeedback = React.forwardRef<
 ) {
   const elementId = useStableElementId();
   const capabilities = createPressableCapabilities(props);
+  const pressCountRef = React.useRef(0);
+  const lastActionRef = React.useRef<UiDriverActionName | null>(null);
+  const getSnapshot = React.useCallback(
+    () =>
+      createPressableSnapshot({
+        elementId,
+        testID: props.testID ?? "",
+        kind: "touchable-without-feedback",
+        props,
+        capability: capabilities.press,
+        snapshotState: {
+          pressCountRef,
+          lastActionRef,
+        },
+      }),
+    [capabilities.press, elementId, lastActionRef, pressCountRef, props],
+  );
+  const onPress = useTrackedOnPress(props.onPress ?? undefined, {
+    pressCountRef,
+    lastActionRef,
+  });
   const perform = React.useCallback(
     (request: UiDriverActionRequest) =>
-      performPressableAction(request, props, elementId, "touchable-without-feedback"),
-    [elementId, props],
+      performPressableAction(request, props, elementId, "touchable-without-feedback", {
+        pressCountRef,
+        lastActionRef,
+      }),
+    [elementId, lastActionRef, pressCountRef, props],
   );
 
   useInstrumentedRegistration({
@@ -497,6 +742,7 @@ export const InstrumentedTouchableWithoutFeedback = React.forwardRef<
     testID: props.testID,
     kind: "touchable-without-feedback",
     capabilities,
+    getSnapshot,
     perform,
   });
 
@@ -508,6 +754,7 @@ export const InstrumentedTouchableWithoutFeedback = React.forwardRef<
     >,
     {
       ...props,
+      onPress,
       ref: forwardedRef,
     },
   );
@@ -523,11 +770,66 @@ export const InstrumentedTextInput = React.forwardRef<InstrumentedTextInputRef, 
     const localRef = React.useRef<InstrumentedTextInputRef | null>(null);
     const composedRef = useComposedRef(forwardedRef, localRef);
     const elementId = useStableElementId();
+    const valueRef = React.useRef(props.value ?? props.defaultValue ?? "");
+    const focusedRef = React.useRef(false);
+    const lastActionRef = React.useRef<UiDriverActionName | null>(null);
+
+    if (typeof props.value === "string") {
+      valueRef.current = props.value;
+    }
+
     const capabilities = createTextInputCapabilities(props);
+    const getSnapshot = React.useCallback(
+      () =>
+        createTextInputSnapshot({
+          elementId,
+          testID: props.testID ?? "",
+          props,
+          capabilities,
+          snapshotState: {
+            valueRef,
+            focusedRef,
+            lastActionRef,
+          },
+        }),
+      [capabilities, elementId, focusedRef, lastActionRef, props, valueRef],
+    );
+    const onChangeText = React.useCallback(
+      (value: string) => {
+        valueRef.current = value;
+        props.onChangeText?.(value);
+      },
+      [props, valueRef],
+    );
+    const onChange = React.useCallback(
+      (event: Parameters<NonNullable<TextInputProps["onChange"]>>[0]) => {
+        valueRef.current = event.nativeEvent.text;
+        props.onChange?.(event);
+      },
+      [props, valueRef],
+    );
+    const onFocus = React.useCallback(
+      (event: Parameters<NonNullable<TextInputProps["onFocus"]>>[0]) => {
+        focusedRef.current = true;
+        props.onFocus?.(event);
+      },
+      [focusedRef, props],
+    );
+    const onBlur = React.useCallback(
+      (event: Parameters<NonNullable<TextInputProps["onBlur"]>>[0]) => {
+        focusedRef.current = false;
+        props.onBlur?.(event);
+      },
+      [focusedRef, props],
+    );
     const perform = React.useCallback(
       (request: UiDriverActionRequest) =>
-        performTextInputAction(request, props, localRef, elementId),
-      [elementId, localRef, props],
+        performTextInputAction(request, props, localRef, elementId, {
+          valueRef,
+          focusedRef,
+          lastActionRef,
+        }),
+      [elementId, focusedRef, lastActionRef, localRef, props, valueRef],
     );
 
     useInstrumentedRegistration({
@@ -535,11 +837,16 @@ export const InstrumentedTextInput = React.forwardRef<InstrumentedTextInputRef, 
       testID: props.testID,
       kind: "text-input",
       capabilities,
+      getSnapshot,
       perform,
     });
 
     return React.createElement(TextInput, {
       ...props,
+      onBlur,
+      onChange,
+      onChangeText,
+      onFocus,
       ref: composedRef,
     });
   },
@@ -553,10 +860,49 @@ export const InstrumentedSwitch = React.forwardRef<InstrumentedSwitchRef, Switch
     forwardedRef: React.ForwardedRef<InstrumentedSwitchRef>,
   ) {
     const elementId = useStableElementId();
+    const valueRef = React.useRef(props.value === true);
+    const lastActionRef = React.useRef<UiDriverActionName | null>(null);
+
+    if (typeof props.value === "boolean") {
+      valueRef.current = props.value;
+    }
+
     const capabilities = createSwitchCapabilities(props);
+    const getSnapshot = React.useCallback(
+      () =>
+        createSwitchSnapshot({
+          elementId,
+          testID: props.testID ?? "",
+          props,
+          capability: capabilities.press,
+          snapshotState: {
+            valueRef,
+            lastActionRef,
+          },
+        }),
+      [capabilities.press, elementId, lastActionRef, props, valueRef],
+    );
+    const onValueChange = React.useCallback(
+      (value: boolean) => {
+        valueRef.current = value;
+        props.onValueChange?.(value);
+      },
+      [props, valueRef],
+    );
+    const onChange = React.useCallback(
+      (event: Parameters<NonNullable<SwitchProps["onChange"]>>[0]) => {
+        valueRef.current = event.nativeEvent.value;
+        props.onChange?.(event);
+      },
+      [props, valueRef],
+    );
     const perform = React.useCallback(
-      (request: UiDriverActionRequest) => performSwitchAction(request, props, elementId),
-      [elementId, props],
+      (request: UiDriverActionRequest) =>
+        performSwitchAction(request, props, elementId, {
+          valueRef,
+          lastActionRef,
+        }),
+      [elementId, lastActionRef, props, valueRef],
     );
 
     useInstrumentedRegistration({
@@ -564,11 +910,14 @@ export const InstrumentedSwitch = React.forwardRef<InstrumentedSwitchRef, Switch
       testID: props.testID,
       kind: "switch",
       capabilities,
+      getSnapshot,
       perform,
     });
 
     return React.createElement(Switch, {
       ...props,
+      onChange,
+      onValueChange,
       ref: forwardedRef,
     });
   },
