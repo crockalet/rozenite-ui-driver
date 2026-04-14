@@ -44,6 +44,13 @@ The demo screen registers these `testID`s:
 - `demo.actions.echo.secondary`
 - `demo.actions.reset`
 - `demo.settings.notifications`
+- `demo.feedback.button`
+- `demo.feedback.summary`
+- `demo.feedback.notifications`
+- `demo.feedback.last-action`
+- `demo.feedback.event-count`
+- `demo.feedback.history`
+- `demo.feedback.hint`
 
 Useful selectors:
 
@@ -57,5 +64,13 @@ The screen is designed to exercise the current agent action surface:
 
 - `press` on the primary/secondary action buttons, reset button, and switch
 - `type-text`, `clear-text`, `focus`, and `blur` on the message input
+- read-only `Text` snapshots on the feedback and summary panels
 
-The primary and secondary buttons also update a visible feedback panel so presses are obvious on screen.
+Each interaction now updates multiple visible `Text` targets so agents can verify changes through `snapshot`, `feedback.changedElements`, and `get-changes-since` without re-reading the entire UI tree.
+
+Suggested flow:
+
+1. Call `get-runtime-status` and keep the returned `currentRevision`.
+2. Interact with `press`, `type-text`, `focus`, or `blur`.
+3. Inspect `feedback.target.before`, `feedback.target.after`, and `feedback.changedElements`.
+4. Call `get-changes-since` with the earlier revision cursor if you want a compact delta feed.

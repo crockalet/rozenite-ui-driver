@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   Platform,
   SafeAreaView,
@@ -20,11 +20,19 @@ export default function App() {
   const [inputFocused, setInputFocused] = useState(false);
   const [lastAction, setLastAction] = useState("Idle");
   const [buttonFeedback, setButtonFeedback] = useState("No button pressed yet.");
+  const [eventCount, setEventCount] = useState(0);
+  const [recentEvents, setRecentEvents] = useState<string[]>(["UI driver ready"]);
+
+  const recordEvent = useCallback((nextEvent: string) => {
+    setLastAction(nextEvent);
+    setEventCount((current) => current + 1);
+    setRecentEvents((current) => [nextEvent, ...current].slice(0, 4));
+  }, []);
 
   const summary = useMemo(
     () =>
-      `message="${message || "(empty)"}" | notifications=${notificationsEnabled ? "on" : "off"} | input=${inputFocused ? "focused" : "blurred"} | last=${lastAction}`,
-    [inputFocused, lastAction, message, notificationsEnabled],
+      `message="${message || "(empty)"}" | notifications=${notificationsEnabled ? "on" : "off"} | input=${inputFocused ? "focused" : "blurred"} | events=${eventCount} | last=${lastAction}`,
+    [eventCount, inputFocused, lastAction, message, notificationsEnabled],
   );
 
   return (
@@ -54,15 +62,15 @@ export default function App() {
             value={message}
             onChangeText={(nextValue) => {
               setMessage(nextValue);
-              setLastAction(`Message updated to "${nextValue || "(empty)"}"`);
+              recordEvent(`Message updated to "${nextValue || "(empty)"}"`);
             }}
             onFocus={() => {
               setInputFocused(true);
-              setLastAction("Input focused");
+              recordEvent("Input focused");
             }}
             onBlur={() => {
               setInputFocused(false);
-              setLastAction("Input blurred");
+              recordEvent("Input blurred");
             }}
           />
           <Text style={styles.helper}>
@@ -80,7 +88,7 @@ export default function App() {
               onPress={() => {
                 const feedback = `Primary button pressed with "${message || "(empty)"}"`;
                 setButtonFeedback(feedback);
-                setLastAction(feedback);
+                recordEvent(feedback);
               }}
             >
               <Text style={styles.buttonLabel}>Primary action</Text>
@@ -92,7 +100,7 @@ export default function App() {
               onPress={() => {
                 const feedback = `Secondary button pressed with "${message || "(empty)"}"`;
                 setButtonFeedback(feedback);
-                setLastAction(feedback);
+                recordEvent(feedback);
               }}
             >
               <Text style={styles.buttonLabel}>Secondary action</Text>
@@ -101,7 +109,9 @@ export default function App() {
 
           <View style={styles.feedbackBanner}>
             <Text style={styles.feedbackLabel}>Button feedback</Text>
-            <Text style={styles.feedbackValue}>{buttonFeedback}</Text>
+            <Text testID="demo.feedback.button" style={styles.feedbackValue}>
+              {buttonFeedback}
+            </Text>
           </View>
 
           <TouchableOpacity
@@ -111,7 +121,7 @@ export default function App() {
             onPress={() => {
               setMessage("");
               setButtonFeedback("Reset cleared the message.");
-              setLastAction("Reset pressed");
+              recordEvent("Reset pressed");
             }}
           >
             <Text style={styles.ghostButtonLabel}>Reset message</Text>
@@ -141,15 +151,53 @@ export default function App() {
               value={notificationsEnabled}
               onValueChange={(nextValue) => {
                 setNotificationsEnabled(nextValue);
-                setLastAction(`Notifications ${nextValue ? "enabled" : "disabled"}`);
+                recordEvent(`Notifications ${nextValue ? "enabled" : "disabled"}`);
               }}
             />
           </View>
+          <Text testID="demo.feedback.notifications" style={styles.helper}>
+            Notifications are currently{" "}
+            <Text style={styles.mono}>{notificationsEnabled ? "enabled" : "disabled"}</Text>.
+          </Text>
         </View>
 
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Live summary</Text>
-          <Text style={styles.summary}>{summary}</Text>
+          <Text testID="demo.feedback.summary" style={styles.summary}>
+            {summary}
+          </Text>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Read-only snapshot targets</Text>
+          <Text style={styles.helper}>
+            These text nodes are registered for inspection and change tracking after interactions.
+          </Text>
+          <View style={styles.feedbackBanner}>
+            <Text style={styles.feedbackLabel}>Latest action</Text>
+            <Text testID="demo.feedback.last-action" style={styles.feedbackValue}>
+              Latest action: <Text style={styles.mono}>{lastAction}</Text>
+            </Text>
+          </View>
+          <View style={styles.feedbackBanner}>
+            <Text style={styles.feedbackLabel}>Observed updates</Text>
+            <Text testID="demo.feedback.event-count" style={styles.feedbackValue}>
+              {eventCount} UI updates recorded
+            </Text>
+          </View>
+          <View style={styles.feedbackBanner}>
+            <Text style={styles.feedbackLabel}>Recent changes</Text>
+            <Text testID="demo.feedback.history" style={styles.feedbackValue}>
+              {recentEvents.join(" -> ")}
+            </Text>
+          </View>
+          <Text testID="demo.feedback.hint" style={styles.helper}>
+            Agent flow: <Text style={styles.mono}>get-runtime-status</Text>
+            {" -> "}
+            <Text style={styles.mono}>press</Text>
+            {" -> "}
+            <Text style={styles.mono}>get-changes-since</Text>
+          </Text>
         </View>
       </ScrollView>
     </SafeAreaView>

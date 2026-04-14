@@ -3,20 +3,8 @@ import path from "node:path";
 
 const repoRoot = path.join(import.meta.dir, "..");
 const canaryAppPackageJson = path.join(repoRoot, "examples", "expo-app", "package.json");
-const vectorIconsNestedNodeModules = path.join(
-  repoRoot,
-  "node_modules",
-  "@expo",
-  "vector-icons",
-  "node_modules",
-);
-const nestedExpoFontPackageJson = path.join(
-  vectorIconsNestedNodeModules,
-  "expo-font",
-  "package.json",
-);
 
-if (!existsSync(canaryAppPackageJson) || !existsSync(nestedExpoFontPackageJson)) {
+if (!existsSync(canaryAppPackageJson)) {
   process.exit(0);
 }
 
@@ -29,18 +17,19 @@ if (typeof expoVersion !== "string" || !expoVersion.includes("canary")) {
   process.exit(0);
 }
 
-const nestedExpoFontPackage = JSON.parse(readFileSync(nestedExpoFontPackageJson, "utf8")) as {
-  version?: string;
-};
+// Bun can nest duplicate Expo installs under these packages on canary releases,
+// and expo-doctor treats those duplicates as an invalid dependency graph.
+const nestedNodeModuleDirs = [
+  path.join(repoRoot, "node_modules", "@expo", "vector-icons", "node_modules"),
+  path.join(repoRoot, "node_modules", "expo-font", "node_modules"),
+  path.join(repoRoot, "node_modules", "@expo", "dom-webview", "node_modules"),
+];
 
-if (
-  typeof nestedExpoFontPackage.version === "string" &&
-  nestedExpoFontPackage.version.includes("canary")
-) {
-  process.exit(0);
+for (const directory of nestedNodeModuleDirs) {
+  if (existsSync(directory)) {
+    rmSync(directory, {
+      force: true,
+      recursive: true,
+    });
+  }
 }
-
-rmSync(vectorIconsNestedNodeModules, {
-  force: true,
-  recursive: true,
-});
