@@ -81,8 +81,7 @@ describe("rozenite ui driver plugin", () => {
       status: "matched",
       count: 1,
       hasDuplicateMatches: false,
-      message:
-        'exact selector "login.submit.primary" matched 1 element.',
+      message: 'exact selector "login.submit.primary" matched 1 element.',
     });
     expect(
       findElements({
@@ -236,12 +235,7 @@ describe("rozenite ui driver plugin", () => {
       pluginId: "@rozenite-ui-driver/plugin",
       selectorModes: ["exact", "contains", "regex"],
       actionTools: ["press", "type-text", "clear-text", "focus", "blur"],
-      readOnlyTools: [
-        "find-elements",
-        "get-element",
-        "list-capabilities",
-        "get-runtime-status",
-      ],
+      readOnlyTools: ["find-elements", "get-element", "list-capabilities", "get-runtime-status"],
     });
 
     expect(getRuntimeStatus()).toEqual({

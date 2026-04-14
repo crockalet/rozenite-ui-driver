@@ -38,10 +38,7 @@ const BLOCKED_REASONS = new Set<UiDriverCapabilityReason>([
 export class UiDriverRegistry {
   private readonly recordsByElementId = new Map<string, UiDriverRegistryRecord>();
 
-  private readonly recordsByTestId = new Map<
-    string,
-    Map<string, UiDriverRegistryRecord>
-  >();
+  private readonly recordsByTestId = new Map<string, Map<string, UiDriverRegistryRecord>>();
 
   private nextMountOrder = 1;
 
@@ -61,8 +58,7 @@ export class UiDriverRegistry {
     this.recordsByElementId.set(nextRecord.elementId, nextRecord);
 
     const bucket =
-      this.recordsByTestId.get(nextRecord.testID) ??
-      new Map<string, UiDriverRegistryRecord>();
+      this.recordsByTestId.get(nextRecord.testID) ?? new Map<string, UiDriverRegistryRecord>();
 
     bucket.set(nextRecord.elementId, nextRecord);
     this.recordsByTestId.set(nextRecord.testID, bucket);
@@ -104,10 +100,7 @@ export class UiDriverRegistry {
       .map((record) => this.createEntry(record));
   }
 
-  performAction(
-    elementId: string,
-    action: UiDriverActionRequest,
-  ): UiDriverActionResult {
+  performAction(elementId: string, action: UiDriverActionRequest): UiDriverActionResult {
     const record = this.recordsByElementId.get(elementId);
 
     if (!record) {
@@ -129,9 +122,7 @@ export class UiDriverRegistry {
         elementId: record.elementId,
         testID: record.testID,
         kind: record.kind,
-        status: BLOCKED_REASONS.has(capability.reason)
-          ? "blocked"
-          : "unsupported",
+        status: BLOCKED_REASONS.has(capability.reason) ? "blocked" : "unsupported",
         reason: capability.reason,
       });
     }

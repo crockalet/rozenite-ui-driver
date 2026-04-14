@@ -5,10 +5,7 @@ import {
   createSupportedCapability,
   createUnsupportedCapability,
 } from "./capabilities";
-import {
-  UiDriverRegistry,
-  resetUiDriverRegistryForTests,
-} from "./registry";
+import { UiDriverRegistry, resetUiDriverRegistryForTests } from "./registry";
 
 test("registry keeps duplicate testID matches in mount order", () => {
   resetUiDriverRegistryForTests();
@@ -113,15 +110,12 @@ test("registry returns blocked results when capabilities deny an action", () => 
     }),
   });
 
-  expect(registry.performAction("element-1", { action: "type", value: "hello" })).toEqual(
-    {
-      action: "type",
-      elementId: "element-1",
-      testID: "field",
-      kind: "text-input",
-      status: "blocked",
-      reason: "not-editable",
-    },
-  );
+  expect(registry.performAction("element-1", { action: "type", value: "hello" })).toEqual({
+    action: "type",
+    elementId: "element-1",
+    testID: "field",
+    kind: "text-input",
+    status: "blocked",
+    reason: "not-editable",
+  });
 });
-

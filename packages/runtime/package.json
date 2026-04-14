@@ -2,13 +2,13 @@
   "name": "rozenite-ui-driver-runtime",
   "version": "0.0.0",
   "type": "module",
+  "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
     "./core": "./src/core.ts",
     "./capabilities": "./src/capabilities.ts",
     "./registry": "./src/registry.ts"
   },
-  "types": "./src/index.ts",
   "scripts": {
     "typecheck": "tsgo --noEmit -p tsconfig.json"
   }

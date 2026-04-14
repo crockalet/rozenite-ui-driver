@@ -17,9 +17,7 @@ export const SUPPORTED_COMPONENTS = {
 type SupportedComponentName = keyof typeof SUPPORTED_COMPONENTS;
 type RuntimeComponentName = (typeof SUPPORTED_COMPONENTS)[SupportedComponentName];
 
-const RUNTIME_COMPONENT_NAMES = new Set<RuntimeComponentName>(
-  Object.values(SUPPORTED_COMPONENTS),
-);
+const RUNTIME_COMPONENT_NAMES = new Set<RuntimeComponentName>(Object.values(SUPPORTED_COMPONENTS));
 
 interface BindingPath {
   readonly parentPath?: NodePath | null;
@@ -47,10 +45,7 @@ interface BabelTypesApi {
   importSpecifier(local: unknown, imported: unknown): unknown;
   isIdentifier(value: unknown): value is { name: string };
   isJSXAttribute(value: unknown): value is { name: unknown };
-  isJSXIdentifier(
-    value: unknown,
-    options?: { name?: string },
-  ): value is { name: string };
+  isJSXIdentifier(value: unknown, options?: { name?: string }): value is { name: string };
   isJSXMemberExpression(value: unknown): value is {
     object: unknown;
     property: unknown;
@@ -115,24 +110,17 @@ function isRuntimeComponentName(value: string): value is RuntimeComponentName {
 }
 
 function getImportedName(imported: { type: string; name?: string; value?: string }) {
-  return imported.type === "Identifier" ? imported.name ?? "" : imported.value ?? "";
+  return imported.type === "Identifier" ? (imported.name ?? "") : (imported.value ?? "");
 }
 
-function hasExplicitTestId(
-  openingElement: { attributes: unknown[] },
-  t: BabelTypesApi,
-): boolean {
+function hasExplicitTestId(openingElement: { attributes: unknown[] }, t: BabelTypesApi): boolean {
   return openingElement.attributes.some(
     (attribute) =>
-      t.isJSXAttribute(attribute) &&
-      t.isJSXIdentifier(attribute.name, { name: "testID" }),
+      t.isJSXAttribute(attribute) && t.isJSXIdentifier(attribute.name, { name: "testID" }),
   );
 }
 
-function collectFileTransformState(
-  programPath: NodePath,
-  t: BabelTypesApi,
-): FileTransformState {
+function collectFileTransformState(programPath: NodePath): FileTransformState {
   const reactNativeBindings = new Map<string, RuntimeComponentName>();
   const reactNativeNamespaces = new Set<string>();
   const runtimeImports = new Map<RuntimeComponentName, string>();
@@ -153,10 +141,7 @@ function collectFileTransformState(
           continue;
         }
 
-        if (
-          !specifierPath.isImportSpecifier() ||
-          specifierPath.node.importKind === "type"
-        ) {
+        if (!specifierPath.isImportSpecifier() || specifierPath.node.importKind === "type") {
           continue;
         }
 
@@ -185,10 +170,7 @@ function collectFileTransformState(
     }
 
     for (const specifierPath of statementPath.get("specifiers")) {
-      if (
-        !specifierPath.isImportSpecifier() ||
-        specifierPath.node.importKind === "type"
-      ) {
+      if (!specifierPath.isImportSpecifier() || specifierPath.node.importKind === "type") {
         continue;
       }
 
@@ -293,10 +275,9 @@ export default function rozeniteUiDriverBabelPlugin(
     visitor: {
       Program: {
         enter(programPath, state) {
-          state.rozeniteUiDriver =
-            shouldTransformFile(getFilename(state), options)
-              ? collectFileTransformState(programPath, t)
-              : undefined;
+          state.rozeniteUiDriver = shouldTransformFile(getFilename(state), options)
+            ? collectFileTransformState(programPath)
+            : undefined;
         },
       },
       JSXElement(path, state) {
@@ -316,11 +297,7 @@ export default function rozeniteUiDriverBabelPlugin(
           return;
         }
 
-        const runtimeLocalName = ensureRuntimeImport(
-          fileState,
-          runtimeComponentName,
-          t,
-        );
+        const runtimeLocalName = ensureRuntimeImport(fileState, runtimeComponentName, t);
 
         if (!runtimeLocalName) {
           return;

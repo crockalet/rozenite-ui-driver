@@ -21,11 +21,7 @@ export {
   getUiDriverRegistry,
   resetUiDriverRegistryForTests,
 } from "./registry";
-export type {
-  UiDriverRegistration,
-  UiDriverRegistryEntry,
-  UiDriverRuntime,
-} from "./registry";
+export type { UiDriverRegistration, UiDriverRegistryEntry, UiDriverRuntime } from "./registry";
 
 export const SUPPORTED_INSTRUMENTED_IMPORTS = {
   Pressable: "InstrumentedPressable",

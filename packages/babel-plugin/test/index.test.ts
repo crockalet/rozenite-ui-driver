@@ -19,9 +19,7 @@ async function readFixture(
   fixtureName: (typeof FIXTURE_NAMES)[number],
   fileName: "input.tsx" | "output.tsx",
 ): Promise<string> {
-  return Bun.file(
-    new URL(`./fixtures/${fixtureName}/${fileName}`, import.meta.url),
-  ).text();
+  return Bun.file(new URL(`./fixtures/${fixtureName}/${fileName}`, import.meta.url)).text();
 }
 
 async function loadBabelCore() {
@@ -45,7 +43,7 @@ async function loadBabelCore() {
         "lib",
         "index.js",
       ),
-    ).href,
+    ).href
   );
 }
 
@@ -97,15 +95,10 @@ describe("rozeniteUiDriverBabelPlugin", () => {
       ]);
 
       const transformed = await transform(input, `${fixtureName}.tsx`);
-      const canonicalExpected = await canonicalize(
-        expectedOutput,
-        `${fixtureName}.expected.tsx`,
-      );
+      const canonicalExpected = await canonicalize(expectedOutput, `${fixtureName}.expected.tsx`);
 
       expect(transformed).toBeDefined();
-      expect(await canonicalize(transformed, `${fixtureName}.actual.tsx`)).toBe(
-        canonicalExpected,
-      );
+      expect(await canonicalize(transformed, `${fixtureName}.actual.tsx`)).toBe(canonicalExpected);
     });
   }
 

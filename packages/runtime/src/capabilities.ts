@@ -46,9 +46,9 @@ export interface UiDriverActionResult {
   readonly reason?: UiDriverCapabilityReason;
 }
 
-export function createSupportedCapability<
-  Name extends UiDriverActionName,
->(action: Name): UiDriverCapabilityDescriptor<Name> {
+export function createSupportedCapability<Name extends UiDriverActionName>(
+  action: Name,
+): UiDriverCapabilityDescriptor<Name> {
   return {
     action,
     supported: true,
@@ -56,9 +56,7 @@ export function createSupportedCapability<
   };
 }
 
-export function createUnsupportedCapability<
-  Name extends UiDriverActionName,
->(
+export function createUnsupportedCapability<Name extends UiDriverActionName>(
   action: Name,
   reason: Exclude<UiDriverCapabilityReason, "available">,
 ): UiDriverCapabilityDescriptor<Name> {
@@ -73,16 +71,10 @@ export function createCapabilityMap(
   overrides: Partial<UiDriverCapabilityMap>,
 ): UiDriverCapabilityMap {
   return {
-    press:
-      overrides.press ??
-      createUnsupportedCapability("press", "unsupported-element"),
-    type:
-      overrides.type ?? createUnsupportedCapability("type", "unsupported-element"),
-    focus:
-      overrides.focus ??
-      createUnsupportedCapability("focus", "unsupported-element"),
-    blur:
-      overrides.blur ?? createUnsupportedCapability("blur", "unsupported-element"),
+    press: overrides.press ?? createUnsupportedCapability("press", "unsupported-element"),
+    type: overrides.type ?? createUnsupportedCapability("type", "unsupported-element"),
+    focus: overrides.focus ?? createUnsupportedCapability("focus", "unsupported-element"),
+    blur: overrides.blur ?? createUnsupportedCapability("blur", "unsupported-element"),
   };
 }
 

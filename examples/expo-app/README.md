@@ -6,7 +6,7 @@ This app is the end-to-end demo for the workspace packages:
 - `rozenite-ui-driver-runtime`
 - `@rozenite-ui-driver/plugin`
 
-It already mounts `RozeniteUiDriverAgentTools`, enables the Babel transform, and wraps Metro with Rozenite.
+It already mounts `RozeniteUiDriverAgentTools` with `logAgentInteractions`, enables the Babel transform, and wraps Metro with Rozenite.
 
 ## Run it
 
@@ -53,5 +53,7 @@ regex:    ^demo\.actions\.echo\.
 
 The screen is designed to exercise the current agent action surface:
 
-- `press` on the echo buttons, reset button, and switch
+- `press` on the primary/secondary action buttons, reset button, and switch
 - `type-text`, `clear-text`, `focus`, and `blur` on the message input
+
+The primary and secondary buttons also update a visible feedback panel so presses are obvious on screen.

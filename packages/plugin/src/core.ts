@@ -24,12 +24,7 @@ const BLOCKED_REASONS = new Set<UiDriverCapabilityReason>([
 ]);
 
 export type UiDriverSelectorMode = (typeof UI_DRIVER_SELECTOR_MODES)[number];
-export type UiDriverRequestedAction =
-  | "press"
-  | "type-text"
-  | "clear-text"
-  | "focus"
-  | "blur";
+export type UiDriverRequestedAction = "press" | "type-text" | "clear-text" | "focus" | "blur";
 export type UiDriverResolutionStatus = "resolved" | "not-found" | "ambiguous";
 export type UiDriverActionabilityStatus = "actionable" | "blocked" | "unsupported";
 
@@ -166,8 +161,7 @@ const targetSchema: AgentTool["inputSchema"] = {
   properties: {
     elementId: {
       type: "string",
-      description:
-        "Stable runtime element ID returned by find-elements or get-element.",
+      description: "Stable runtime element ID returned by find-elements or get-element.",
     },
     selector: selectorSchema,
   },
@@ -180,8 +174,7 @@ const typeTextSchema: AgentTool["inputSchema"] = {
   properties: {
     elementId: {
       type: "string",
-      description:
-        "Stable runtime element ID returned by find-elements or get-element.",
+      description: "Stable runtime element ID returned by find-elements or get-element.",
     },
     selector: selectorSchema,
     text: {
@@ -232,29 +225,25 @@ export const typeTextTool: AgentTool = {
 
 export const clearTextTool: AgentTool = {
   name: "clear-text",
-  description:
-    "Clear a uniquely resolved runtime element by elementId or selector.",
+  description: "Clear a uniquely resolved runtime element by elementId or selector.",
   inputSchema: targetSchema,
 };
 
 export const focusTool: AgentTool = {
   name: "focus",
-  description:
-    "Focus a uniquely resolved runtime element by elementId or selector.",
+  description: "Focus a uniquely resolved runtime element by elementId or selector.",
   inputSchema: targetSchema,
 };
 
 export const blurTool: AgentTool = {
   name: "blur",
-  description:
-    "Blur a uniquely resolved runtime element by elementId or selector.",
+  description: "Blur a uniquely resolved runtime element by elementId or selector.",
   inputSchema: targetSchema,
 };
 
 export const listCapabilitiesTool: AgentTool = {
   name: "list-capabilities",
-  description:
-    "List the UI-driver tool surface, selector modes, and read-only helper tools.",
+  description: "List the UI-driver tool surface, selector modes, and read-only helper tools.",
   inputSchema: {
     type: "object",
     additionalProperties: false,
@@ -324,19 +313,14 @@ function toElementSummary(entry: UiDriverRegistryEntry): UiDriverElementSummary 
     actionability: {
       press: toActionabilityDescriptor("press", entry.capabilities.press),
       "type-text": toActionabilityDescriptor("type-text", entry.capabilities.type),
-      "clear-text": toActionabilityDescriptor(
-        "clear-text",
-        entry.capabilities.type,
-      ),
+      "clear-text": toActionabilityDescriptor("clear-text", entry.capabilities.type),
       focus: toActionabilityDescriptor("focus", entry.capabilities.focus),
       blur: toActionabilityDescriptor("blur", entry.capabilities.blur),
     },
   };
 }
 
-function createSelectorMatcher(
-  selector: UiDriverSelector,
-): (testID: string) => boolean {
+function createSelectorMatcher(selector: UiDriverSelector): (testID: string) => boolean {
   switch (selector.mode) {
     case "exact":
       return (testID) => testID === selector.value;
@@ -358,9 +342,7 @@ function createSelectorMatcher(
   }
 }
 
-function resolveSelector(
-  selector: UiDriverSelector,
-): readonly UiDriverRegistryEntry[] {
+function resolveSelector(selector: UiDriverSelector): readonly UiDriverRegistryEntry[] {
   const matcher = createSelectorMatcher(selector);
 
   return getRegistry()
@@ -470,10 +452,7 @@ function performAction(params: {
     });
   }
 
-  const result = getRegistry().performAction(
-    resolved.entry.elementId,
-    params.runtimeAction,
-  );
+  const result = getRegistry().performAction(resolved.entry.elementId, params.runtimeAction);
   const reasonSuffix = result.reason ? `: ${result.reason}.` : ".";
 
   return createActionToolResult({
@@ -516,9 +495,7 @@ export function getRuntimeStatus(): UiDriverRuntimeStatus {
   };
 }
 
-export function findElements(
-  selector: UiDriverSelector,
-): UiDriverFoundElementsResult {
+export function findElements(selector: UiDriverSelector): UiDriverFoundElementsResult {
   const matches = resolveSelector(selector).map(toElementSummary);
 
   return {
@@ -566,12 +543,7 @@ export function listCapabilities(): UiDriverCapabilityListingResult {
       description: tool.description ?? "",
     })),
     actionTools: ["press", "type-text", "clear-text", "focus", "blur"],
-    readOnlyTools: [
-      "find-elements",
-      "get-element",
-      "list-capabilities",
-      "get-runtime-status",
-    ],
+    readOnlyTools: ["find-elements", "get-element", "list-capabilities", "get-runtime-status"],
   };
 }
 

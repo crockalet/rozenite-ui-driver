@@ -25,85 +25,131 @@ import {
   typeText,
   typeTextTool,
 } from "./core";
+import { withAgentInteractionLogging } from "./logging";
 
 export * from "./core";
+export * from "./logging";
 
 export interface RozeniteUiDriverAgentToolsProps {
   readonly enabled?: boolean;
+  readonly logAgentInteractions?: boolean;
   readonly pluginId?: string;
 }
 
-export function useRozeniteUiDriverAgentTools(
-  props: RozeniteUiDriverAgentToolsProps = {},
-): void {
+export function useRozeniteUiDriverAgentTools(props: RozeniteUiDriverAgentToolsProps = {}): void {
   const pluginId = props.pluginId ?? ROZENITE_UI_DRIVER_PLUGIN_ID;
+  const logAgentInteractions = props.logAgentInteractions ?? false;
 
   useRozenitePluginAgentTool({
     pluginId,
     enabled: props.enabled,
     tool: findElementsTool,
-    handler: (selector: UiDriverSelector) => findElements(selector),
+    handler: withAgentInteractionLogging({
+      enabled: logAgentInteractions,
+      pluginId,
+      toolName: findElementsTool.name,
+      handler: (selector: UiDriverSelector) => findElements(selector),
+    }),
   });
 
   useRozenitePluginAgentTool({
     pluginId,
     enabled: props.enabled,
     tool: getElementTool,
-    handler: ({ elementId }: { readonly elementId: string }) =>
-      getElement(elementId),
+    handler: withAgentInteractionLogging({
+      enabled: logAgentInteractions,
+      pluginId,
+      toolName: getElementTool.name,
+      handler: ({ elementId }: { readonly elementId: string }) => getElement(elementId),
+    }),
   });
 
   useRozenitePluginAgentTool({
     pluginId,
     enabled: props.enabled,
     tool: pressTool,
-    handler: (input: UiDriverTargetInput) => press(input),
+    handler: withAgentInteractionLogging({
+      enabled: logAgentInteractions,
+      pluginId,
+      toolName: pressTool.name,
+      handler: (input: UiDriverTargetInput) => press(input),
+    }),
   });
 
   useRozenitePluginAgentTool({
     pluginId,
     enabled: props.enabled,
     tool: typeTextTool,
-    handler: (
-      input: UiDriverTargetInput & {
-        readonly text: string;
-      },
-    ) => typeText(input),
+    handler: withAgentInteractionLogging({
+      enabled: logAgentInteractions,
+      pluginId,
+      toolName: typeTextTool.name,
+      handler: (
+        input: UiDriverTargetInput & {
+          readonly text: string;
+        },
+      ) => typeText(input),
+    }),
   });
 
   useRozenitePluginAgentTool({
     pluginId,
     enabled: props.enabled,
     tool: clearTextTool,
-    handler: (input: UiDriverTargetInput) => clearText(input),
+    handler: withAgentInteractionLogging({
+      enabled: logAgentInteractions,
+      pluginId,
+      toolName: clearTextTool.name,
+      handler: (input: UiDriverTargetInput) => clearText(input),
+    }),
   });
 
   useRozenitePluginAgentTool({
     pluginId,
     enabled: props.enabled,
     tool: focusTool,
-    handler: (input: UiDriverTargetInput) => focus(input),
+    handler: withAgentInteractionLogging({
+      enabled: logAgentInteractions,
+      pluginId,
+      toolName: focusTool.name,
+      handler: (input: UiDriverTargetInput) => focus(input),
+    }),
   });
 
   useRozenitePluginAgentTool({
     pluginId,
     enabled: props.enabled,
     tool: blurTool,
-    handler: (input: UiDriverTargetInput) => blur(input),
+    handler: withAgentInteractionLogging({
+      enabled: logAgentInteractions,
+      pluginId,
+      toolName: blurTool.name,
+      handler: (input: UiDriverTargetInput) => blur(input),
+    }),
   });
 
   useRozenitePluginAgentTool({
     pluginId,
     enabled: props.enabled,
     tool: listCapabilitiesTool,
-    handler: () => listCapabilities(),
+    handler: withAgentInteractionLogging({
+      enabled: logAgentInteractions,
+      pluginId,
+      toolName: listCapabilitiesTool.name,
+      handler: () => listCapabilities(),
+    }),
   });
 
   useRozenitePluginAgentTool({
     pluginId,
     enabled: props.enabled,
     tool: getRuntimeStatusTool,
-    handler: () => getRuntimeStatus(),
+    handler: withAgentInteractionLogging({
+      enabled: logAgentInteractions,
+      pluginId,
+      toolName: getRuntimeStatusTool.name,
+      handler: () => getRuntimeStatus(),
+    }),
   });
 }
 

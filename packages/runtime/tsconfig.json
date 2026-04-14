@@ -2,15 +2,9 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "paths": {
-      "react": [
-        "../../node_modules/@types/react/index.d.ts"
-      ],
-      "react/jsx-runtime": [
-        "../../node_modules/@types/react/jsx-runtime.d.ts"
-      ],
-      "react-native": [
-        "../../examples/expo-app/node_modules/react-native"
-      ]
+      "react": ["../../node_modules/@types/react/index.d.ts"],
+      "react/jsx-runtime": ["../../node_modules/@types/react/jsx-runtime.d.ts"],
+      "react-native": ["../../examples/expo-app/node_modules/react-native"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],

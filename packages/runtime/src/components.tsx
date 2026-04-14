@@ -28,17 +28,12 @@ import {
   type UiDriverCapabilityMap,
   type UiDriverElementKind,
 } from "./capabilities";
-import {
-  createUiDriverElementId,
-  getUiDriverRegistry,
-} from "./registry";
+import { createUiDriverElementId, getUiDriverRegistry } from "./registry";
 
 type InstrumentedPressableRef = React.ElementRef<typeof Pressable>;
 type InstrumentedTouchableOpacityRef = React.ElementRef<typeof TouchableOpacity>;
-type InstrumentedTouchableHighlightRef =
-  React.ElementRef<typeof TouchableHighlight>;
-type InstrumentedTouchableWithoutFeedbackRef =
-  React.ElementRef<typeof TouchableWithoutFeedback>;
+type InstrumentedTouchableHighlightRef = React.ElementRef<typeof TouchableHighlight>;
+type InstrumentedTouchableWithoutFeedbackRef = React.ElementRef<typeof TouchableWithoutFeedback>;
 type InstrumentedTextInputRef = React.ElementRef<typeof TextInput>;
 type InstrumentedSwitchRef = React.ElementRef<typeof Switch>;
 
@@ -48,10 +43,7 @@ type PressableLikeProps =
   | TouchableHighlightProps
   | TouchableWithoutFeedbackProps;
 
-function assignRef<T>(
-  ref: React.Ref<T> | undefined,
-  value: T,
-): void {
+function assignRef<T>(ref: React.Ref<T> | undefined, value: T): void {
   if (!ref) {
     return;
   }
@@ -182,9 +174,7 @@ function createBlockedResult(
   });
 }
 
-function createPressableCapabilities(
-  props: PressableLikeProps,
-): UiDriverCapabilityMap {
+function createPressableCapabilities(props: PressableLikeProps): UiDriverCapabilityMap {
   return createCapabilityMap({
     press: props.disabled
       ? createUnsupportedCapability("press", "disabled")
@@ -231,9 +221,7 @@ function performPressableAction(
   });
 }
 
-function createTextInputCapabilities(
-  props: TextInputProps,
-): UiDriverCapabilityMap {
+function createTextInputCapabilities(props: TextInputProps): UiDriverCapabilityMap {
   const editable = props.editable !== false && props.readOnly !== true;
 
   return createCapabilityMap({
@@ -353,7 +341,7 @@ function performSwitchAction(
     });
   }
 
-  const nextValue = !Boolean(props.value);
+  const nextValue = !props.value;
   props.onValueChange?.(nextValue);
   props.onChange?.(createSwitchChangeEvent(nextValue));
 
@@ -387,14 +375,7 @@ function useInstrumentedRegistration(params: {
       capabilities: params.capabilities,
       perform: params.perform,
     });
-  }, [
-    registry,
-    params.capabilities,
-    params.elementId,
-    params.kind,
-    params.perform,
-    params.testID,
-  ]);
+  }, [registry, params.capabilities, params.elementId, params.kind, params.perform, params.testID]);
 
   React.useEffect(
     () => () => {
@@ -404,34 +385,33 @@ function useInstrumentedRegistration(params: {
   );
 }
 
-export const InstrumentedPressable = React.forwardRef<
-  InstrumentedPressableRef,
-  PressableProps
->(function InstrumentedPressable(
-  props: PressableProps,
-  forwardedRef: React.ForwardedRef<InstrumentedPressableRef>,
-) {
-  const elementId = useStableElementId();
-  const capabilities = createPressableCapabilities(props);
-  const perform = React.useCallback(
-    (request: UiDriverActionRequest) =>
-      performPressableAction(request, props, elementId, "pressable"),
-    [elementId, props],
-  );
+export const InstrumentedPressable = React.forwardRef<InstrumentedPressableRef, PressableProps>(
+  function InstrumentedPressable(
+    props: PressableProps,
+    forwardedRef: React.ForwardedRef<InstrumentedPressableRef>,
+  ) {
+    const elementId = useStableElementId();
+    const capabilities = createPressableCapabilities(props);
+    const perform = React.useCallback(
+      (request: UiDriverActionRequest) =>
+        performPressableAction(request, props, elementId, "pressable"),
+      [elementId, props],
+    );
 
-  useInstrumentedRegistration({
-    elementId,
-    testID: props.testID,
-    kind: "pressable",
-    capabilities,
-    perform,
-  });
+    useInstrumentedRegistration({
+      elementId,
+      testID: props.testID,
+      kind: "pressable",
+      capabilities,
+      perform,
+    });
 
-  return React.createElement(Pressable, {
-    ...props,
-    ref: forwardedRef,
-  });
-});
+    return React.createElement(Pressable, {
+      ...props,
+      ref: forwardedRef,
+    });
+  },
+);
 
 InstrumentedPressable.displayName = "InstrumentedPressable";
 
@@ -508,12 +488,7 @@ export const InstrumentedTouchableWithoutFeedback = React.forwardRef<
   const capabilities = createPressableCapabilities(props);
   const perform = React.useCallback(
     (request: UiDriverActionRequest) =>
-      performPressableAction(
-        request,
-        props,
-        elementId,
-        "touchable-without-feedback",
-      ),
+      performPressableAction(request, props, elementId, "touchable-without-feedback"),
     [elementId, props],
   );
 
@@ -525,79 +500,78 @@ export const InstrumentedTouchableWithoutFeedback = React.forwardRef<
     perform,
   });
 
-  return React.createElement(TouchableWithoutFeedback as React.ComponentType<
-    TouchableWithoutFeedbackProps & {
-      ref?: React.Ref<InstrumentedTouchableWithoutFeedbackRef>;
-    }
-  >, {
-    ...props,
-    ref: forwardedRef,
-  });
-});
-
-InstrumentedTouchableWithoutFeedback.displayName =
-  "InstrumentedTouchableWithoutFeedback";
-
-export const InstrumentedTextInput = React.forwardRef<
-  InstrumentedTextInputRef,
-  TextInputProps
->(function InstrumentedTextInput(
-  props: TextInputProps,
-  forwardedRef: React.ForwardedRef<InstrumentedTextInputRef>,
-) {
-  const localRef = React.useRef<InstrumentedTextInputRef | null>(null);
-  const composedRef = useComposedRef(forwardedRef, localRef);
-  const elementId = useStableElementId();
-  const capabilities = createTextInputCapabilities(props);
-  const perform = React.useCallback(
-    (request: UiDriverActionRequest) =>
-      performTextInputAction(request, props, localRef, elementId),
-    [elementId, localRef, props],
+  return React.createElement(
+    TouchableWithoutFeedback as React.ComponentType<
+      TouchableWithoutFeedbackProps & {
+        ref?: React.Ref<InstrumentedTouchableWithoutFeedbackRef>;
+      }
+    >,
+    {
+      ...props,
+      ref: forwardedRef,
+    },
   );
-
-  useInstrumentedRegistration({
-    elementId,
-    testID: props.testID,
-    kind: "text-input",
-    capabilities,
-    perform,
-  });
-
-  return React.createElement(TextInput, {
-    ...props,
-    ref: composedRef,
-  });
 });
+
+InstrumentedTouchableWithoutFeedback.displayName = "InstrumentedTouchableWithoutFeedback";
+
+export const InstrumentedTextInput = React.forwardRef<InstrumentedTextInputRef, TextInputProps>(
+  function InstrumentedTextInput(
+    props: TextInputProps,
+    forwardedRef: React.ForwardedRef<InstrumentedTextInputRef>,
+  ) {
+    const localRef = React.useRef<InstrumentedTextInputRef | null>(null);
+    const composedRef = useComposedRef(forwardedRef, localRef);
+    const elementId = useStableElementId();
+    const capabilities = createTextInputCapabilities(props);
+    const perform = React.useCallback(
+      (request: UiDriverActionRequest) =>
+        performTextInputAction(request, props, localRef, elementId),
+      [elementId, localRef, props],
+    );
+
+    useInstrumentedRegistration({
+      elementId,
+      testID: props.testID,
+      kind: "text-input",
+      capabilities,
+      perform,
+    });
+
+    return React.createElement(TextInput, {
+      ...props,
+      ref: composedRef,
+    });
+  },
+);
 
 InstrumentedTextInput.displayName = "InstrumentedTextInput";
 
-export const InstrumentedSwitch = React.forwardRef<
-  InstrumentedSwitchRef,
-  SwitchProps
->(function InstrumentedSwitch(
-  props: SwitchProps,
-  forwardedRef: React.ForwardedRef<InstrumentedSwitchRef>,
-) {
-  const elementId = useStableElementId();
-  const capabilities = createSwitchCapabilities(props);
-  const perform = React.useCallback(
-    (request: UiDriverActionRequest) =>
-      performSwitchAction(request, props, elementId),
-    [elementId, props],
-  );
+export const InstrumentedSwitch = React.forwardRef<InstrumentedSwitchRef, SwitchProps>(
+  function InstrumentedSwitch(
+    props: SwitchProps,
+    forwardedRef: React.ForwardedRef<InstrumentedSwitchRef>,
+  ) {
+    const elementId = useStableElementId();
+    const capabilities = createSwitchCapabilities(props);
+    const perform = React.useCallback(
+      (request: UiDriverActionRequest) => performSwitchAction(request, props, elementId),
+      [elementId, props],
+    );
 
-  useInstrumentedRegistration({
-    elementId,
-    testID: props.testID,
-    kind: "switch",
-    capabilities,
-    perform,
-  });
+    useInstrumentedRegistration({
+      elementId,
+      testID: props.testID,
+      kind: "switch",
+      capabilities,
+      perform,
+    });
 
-  return React.createElement(Switch, {
-    ...props,
-    ref: forwardedRef,
-  });
-});
+    return React.createElement(Switch, {
+      ...props,
+      ref: forwardedRef,
+    });
+  },
+);
 
 InstrumentedSwitch.displayName = "InstrumentedSwitch";

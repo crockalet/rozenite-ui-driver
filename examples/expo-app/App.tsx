@@ -1,11 +1,14 @@
 import { useMemo, useState } from "react";
 import {
-  Pressable,
+  Platform,
   SafeAreaView,
+  ScrollView,
+  StatusBar,
   StyleSheet,
   Switch,
   Text,
   TextInput,
+  TouchableOpacity,
   View,
 } from "react-native";
 
@@ -16,6 +19,7 @@ export default function App() {
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
   const [lastAction, setLastAction] = useState("Idle");
+  const [buttonFeedback, setButtonFeedback] = useState("No button pressed yet.");
 
   const summary = useMemo(
     () =>
@@ -25,14 +29,19 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <RozeniteUiDriverAgentTools />
-      <View style={styles.container}>
+      <RozeniteUiDriverAgentTools logAgentInteractions />
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.container}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.eyebrow}>Example app</Text>
         <Text style={styles.title}>Rozenite UI Driver</Text>
         <Text style={styles.subtitle}>
-          This screen is wired to the local Babel plugin, runtime, and agent
-          tools. Use exact, contains, or regex selectors against the test IDs
-          below.
+          This screen is wired to the local Babel plugin, runtime, and agent tools. Use exact,
+          contains, or regex selectors against the test IDs below.
         </Text>
 
         <View style={styles.card}>
@@ -64,47 +73,58 @@ export default function App() {
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Press actions</Text>
           <View style={styles.buttonRow}>
-            <Pressable
+            <TouchableOpacity
+              activeOpacity={0.6}
               testID="demo.actions.echo.primary"
               style={[styles.button, styles.primaryButton]}
               onPress={() => {
-                setLastAction(`Primary echo: ${message || "(empty)"}`);
+                const feedback = `Primary button pressed with "${message || "(empty)"}"`;
+                setButtonFeedback(feedback);
+                setLastAction(feedback);
               }}
             >
-              <Text style={styles.buttonLabel}>Primary echo</Text>
-            </Pressable>
-            <Pressable
+              <Text style={styles.buttonLabel}>Primary action</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              activeOpacity={0.6}
               testID="demo.actions.echo.secondary"
               style={[styles.button, styles.secondaryButton]}
               onPress={() => {
-                setLastAction(`Secondary echo: ${message || "(empty)"}`);
+                const feedback = `Secondary button pressed with "${message || "(empty)"}"`;
+                setButtonFeedback(feedback);
+                setLastAction(feedback);
               }}
             >
-              <Text style={styles.buttonLabel}>Secondary echo</Text>
-            </Pressable>
+              <Text style={styles.buttonLabel}>Secondary action</Text>
+            </TouchableOpacity>
           </View>
 
-          <Pressable
+          <View style={styles.feedbackBanner}>
+            <Text style={styles.feedbackLabel}>Button feedback</Text>
+            <Text style={styles.feedbackValue}>{buttonFeedback}</Text>
+          </View>
+
+          <TouchableOpacity
+            activeOpacity={0.6}
             testID="demo.actions.reset"
             style={[styles.button, styles.ghostButton]}
             onPress={() => {
               setMessage("");
+              setButtonFeedback("Reset cleared the message.");
               setLastAction("Reset pressed");
             }}
           >
             <Text style={styles.ghostButtonLabel}>Reset message</Text>
-          </Pressable>
+          </TouchableOpacity>
 
           <Text style={styles.helper}>
-            Exact selector:{" "}
-            <Text style={styles.mono}>demo.actions.echo.primary</Text>
+            Exact selector: <Text style={styles.mono}>demo.actions.echo.primary</Text>
           </Text>
           <Text style={styles.helper}>
             Contains selector: <Text style={styles.mono}>demo.actions.echo</Text>
           </Text>
           <Text style={styles.helper}>
-            Regex selector:{" "}
-            <Text style={styles.mono}>^demo\.actions\.echo\.</Text>
+            Regex selector: <Text style={styles.mono}>^demo\.actions\.echo\.</Text>
           </Text>
         </View>
 
@@ -113,8 +133,7 @@ export default function App() {
             <View style={styles.switchCopy}>
               <Text style={styles.sectionTitle}>Switch action</Text>
               <Text style={styles.helper}>
-                testID:{" "}
-                <Text style={styles.mono}>demo.settings.notifications</Text>
+                testID: <Text style={styles.mono}>demo.settings.notifications</Text>
               </Text>
             </View>
             <Switch
@@ -122,9 +141,7 @@ export default function App() {
               value={notificationsEnabled}
               onValueChange={(nextValue) => {
                 setNotificationsEnabled(nextValue);
-                setLastAction(
-                  `Notifications ${nextValue ? "enabled" : "disabled"}`,
-                );
+                setLastAction(`Notifications ${nextValue ? "enabled" : "disabled"}`);
               }}
             />
           </View>
@@ -134,7 +151,7 @@ export default function App() {
           <Text style={styles.sectionTitle}>Live summary</Text>
           <Text style={styles.summary}>{summary}</Text>
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -143,11 +160,16 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: "#111827",
+    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) : 0,
+  },
+  scrollView: {
+    flex: 1,
   },
   container: {
-    flex: 1,
-    paddingTop: 32,
+    flexGrow: 1,
+    paddingTop: 24,
     paddingHorizontal: 24,
+    paddingBottom: 32,
     gap: 16,
   },
   eyebrow: {
@@ -219,6 +241,27 @@ const styles = StyleSheet.create({
   ghostButtonLabel: {
     color: "#e5e7eb",
     fontWeight: "600",
+  },
+  feedbackBanner: {
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    backgroundColor: "#111827",
+    borderWidth: 1,
+    borderColor: "#374151",
+    gap: 4,
+  },
+  feedbackLabel: {
+    color: "#93c5fd",
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 0.6,
+    textTransform: "uppercase",
+  },
+  feedbackValue: {
+    color: "#f9fafb",
+    fontSize: 15,
+    lineHeight: 22,
   },
   helper: {
     color: "#cbd5e1",
