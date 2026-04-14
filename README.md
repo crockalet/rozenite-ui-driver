@@ -98,7 +98,7 @@ module.exports = withRozenite(config, {
 });
 ```
 
-For monorepos, add `watchFolders` and `resolver.nodeModulesPaths` the same way as the example apps in `examples/expo-app/metro.config.cjs` and `examples/expo-app-sdk55/metro.config.cjs`.
+For monorepos, add `watchFolders` and `resolver.nodeModulesPaths` the same way as the example app in `examples/expo-app/metro.config.cjs`.
 
 If you want each agent tool call mirrored into the app console, mount:
 
@@ -106,9 +106,8 @@ If you want each agent tool call mirrored into the app console, mount:
 <RozeniteUiDriverAgentTools logAgentInteractions />
 ```
 
-## Example apps
+## Example app
 
-Run `bun install` at the repo root first so the local workspace packages are built and available to both demos.
+Run `bun install` at the repo root first so the local workspace packages are built and available to the demo.
 
-- `examples/expo-app`: Expo 56 canary / React Native 0.85
-- `examples/expo-app-sdk55`: Expo 55 / React Native 0.83
+- `examples/expo-app`: Expo 55 / React Native 0.83

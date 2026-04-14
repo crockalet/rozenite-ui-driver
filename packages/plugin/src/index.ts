@@ -23,11 +23,14 @@ import {
   press,
   pressTool,
   type UiDriverSelector,
+  type UiDriverActionToolResult,
   type UiDriverTargetInput,
   typeText,
   typeTextTool,
 } from "./core";
 import { withAgentInteractionLogging } from "./logging";
+import { settleActionToolResult } from "./settle-action-feedback";
+import { getUiDriverRegistry } from "rozenite-ui-driver-runtime/registry";
 
 export * from "./core";
 export * from "./logging";
@@ -36,6 +39,13 @@ export interface RozeniteUiDriverAgentToolsProps {
   readonly enabled?: boolean;
   readonly logAgentInteractions?: boolean;
   readonly pluginId?: string;
+}
+
+async function runSettledAction(
+  action: () => UiDriverActionToolResult,
+): Promise<UiDriverActionToolResult> {
+  const baselineRevision = getUiDriverRegistry().getRevision();
+  return settleActionToolResult(action(), baselineRevision);
 }
 
 export function useRozeniteUiDriverAgentTools(props: RozeniteUiDriverAgentToolsProps = {}): void {
@@ -74,7 +84,7 @@ export function useRozeniteUiDriverAgentTools(props: RozeniteUiDriverAgentToolsP
       enabled: logAgentInteractions,
       pluginId,
       toolName: pressTool.name,
-      handler: (input: UiDriverTargetInput) => press(input),
+      handler: (input: UiDriverTargetInput) => runSettledAction(() => press(input)),
     }),
   });
 
@@ -90,7 +100,7 @@ export function useRozeniteUiDriverAgentTools(props: RozeniteUiDriverAgentToolsP
         input: UiDriverTargetInput & {
           readonly text: string;
         },
-      ) => typeText(input),
+      ) => runSettledAction(() => typeText(input)),
     }),
   });
 
@@ -102,7 +112,7 @@ export function useRozeniteUiDriverAgentTools(props: RozeniteUiDriverAgentToolsP
       enabled: logAgentInteractions,
       pluginId,
       toolName: clearTextTool.name,
-      handler: (input: UiDriverTargetInput) => clearText(input),
+      handler: (input: UiDriverTargetInput) => runSettledAction(() => clearText(input)),
     }),
   });
 
@@ -114,7 +124,7 @@ export function useRozeniteUiDriverAgentTools(props: RozeniteUiDriverAgentToolsP
       enabled: logAgentInteractions,
       pluginId,
       toolName: focusTool.name,
-      handler: (input: UiDriverTargetInput) => focus(input),
+      handler: (input: UiDriverTargetInput) => runSettledAction(() => focus(input)),
     }),
   });
 
@@ -126,7 +136,7 @@ export function useRozeniteUiDriverAgentTools(props: RozeniteUiDriverAgentToolsP
       enabled: logAgentInteractions,
       pluginId,
       toolName: blurTool.name,
-      handler: (input: UiDriverTargetInput) => blur(input),
+      handler: (input: UiDriverTargetInput) => runSettledAction(() => blur(input)),
     }),
   });
 

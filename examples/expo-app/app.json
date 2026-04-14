@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "Rozenite UI Driver Example SDK 56 Canary",
-    "slug": "rozenite-ui-driver-example-sdk56-canary",
+    "name": "Rozenite UI Driver Example",
+    "slug": "rozenite-ui-driver-example",
     "version": "1.0.0",
     "android": {
-      "package": "com.crockalet.rozeniteuidriverexample.sdk56canary"
+      "package": "com.crockalet.rozeniteuidriverexample"
     },
     "ios": {
-      "bundleIdentifier": "com.crockalet.rozeniteuidriverexample.sdk56canary"
+      "bundleIdentifier": "com.crockalet.rozeniteuidriverexample"
     }
   }
 }

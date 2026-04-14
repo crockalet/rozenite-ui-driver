@@ -1,5 +1,5 @@
 {
-  "name": "@rozenite-ui-driver/expo-app-sdk56-canary",
+  "name": "@rozenite-ui-driver/expo-app",
   "version": "0.0.0",
   "private": true,
   "main": "index.ts",
@@ -11,18 +11,17 @@
   },
   "dependencies": {
     "@rozenite-ui-driver/plugin": "workspace:*",
-    "expo": "56.0.0-canary-20260409-6fc2991",
-    "expo-dev-client": "56.0.0-canary-20260409-6fc2991",
-    "expo-font": "56.0.0-canary-20260409-6fc2991",
-    "react": "19.2.3",
-    "react-native": "0.85.0",
+    "expo": "55.0.15",
+    "expo-dev-client": "55.0.27",
+    "react": "19.2.0",
+    "react-native": "0.83.4",
     "rozenite-ui-driver-runtime": "workspace:*"
   },
   "devDependencies": {
     "@rozenite-ui-driver/babel-plugin": "workspace:*",
     "@rozenite/metro": "^1.7.0",
     "@types/react": "~19.2.0",
-    "babel-preset-expo": "56.0.0-canary-20260409-6fc2991",
+    "babel-preset-expo": "55.0.17",
     "rozenite": "^1.7.0"
   }
 }
