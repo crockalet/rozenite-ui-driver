@@ -1,0 +1,48 @@
+# dependencies (bun install)
+node_modules
+
+# output
+out
+dist
+*.tgz
+packages/babel-plugin/index.js
+packages/babel-plugin/index.js.map
+examples/expo-app/ios/
+examples/expo-app/android/.gradle/
+examples/expo-app/android/build/
+examples/expo-app/android/app/build/
+examples/expo-app/android/local.properties
+*.apk
+*.aab
+*.ipa
+
+# code coverage
+coverage
+*.lcov
+
+# logs
+logs
+_.log
+report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
+
+# dotenv environment variable files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+.expo
+.expo-shared
+
+# caches
+.eslintcache
+.cache
+*.tsbuildinfo
+
+# IntelliJ based IDEs
+.idea
+
+# Finder (MacOS) folder config
+.DS_Store
+
+codedb.snapshot

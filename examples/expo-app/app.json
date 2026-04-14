@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Rozenite UI Driver Example",
+    "slug": "rozenite-ui-driver-example",
+    "version": "1.0.0",
+    "android": {
+      "package": "com.crockalet.rozeniteuidriverexample"
+    }
+  }
+}

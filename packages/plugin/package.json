@@ -1,0 +1,20 @@
+{
+  "name": "@rozenite-ui-driver/plugin",
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@rozenite/agent-bridge": "^1.7.0",
+    "rozenite-ui-driver-runtime": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0"
+  },
+  "scripts": {
+    "test": "bun test src",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}
