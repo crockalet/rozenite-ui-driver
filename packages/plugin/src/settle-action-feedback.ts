@@ -1,4 +1,4 @@
-import { getUiDriverRegistry } from "rozenite-ui-driver-runtime/registry";
+import { getUiDriverRegistry } from "@rozenite-ui-driver/runtime/registry";
 
 import { getElement, type UiDriverActionToolResult, type UiDriverElementSummary } from "./core";
 

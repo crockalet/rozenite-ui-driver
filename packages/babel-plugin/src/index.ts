@@ -3,7 +3,7 @@ export interface RozeniteUiDriverBabelPluginOptions {
   readonly includeNodeModules?: boolean;
 }
 
-export const RUNTIME_PACKAGE_NAME = "rozenite-ui-driver-runtime";
+export const RUNTIME_PACKAGE_NAME = "@rozenite-ui-driver/runtime";
 
 export const SUPPORTED_COMPONENTS = {
   Pressable: "InstrumentedPressable",

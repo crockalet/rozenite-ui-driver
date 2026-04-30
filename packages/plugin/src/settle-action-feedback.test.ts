@@ -5,11 +5,11 @@ import {
   createCapabilityMap,
   createElementSnapshot,
   createSupportedCapability,
-} from "rozenite-ui-driver-runtime/capabilities";
+} from "@rozenite-ui-driver/runtime/capabilities";
 import {
   getUiDriverRegistry,
   resetUiDriverRegistryForTests,
-} from "rozenite-ui-driver-runtime/registry";
+} from "@rozenite-ui-driver/runtime/registry";
 
 import { press } from "./core";
 import { settleActionToolResult } from "./settle-action-feedback";

@@ -3,7 +3,7 @@
 This app is the end-to-end demo for the workspace packages:
 
 - `@rozenite-ui-driver/babel-plugin`
-- `rozenite-ui-driver-runtime`
+- `@rozenite-ui-driver/runtime`
 - `@rozenite-ui-driver/plugin`
 
 It mounts `RozeniteUiDriverAgentTools` with `logAgentInteractions`, enables the Babel transform, and wraps Metro with Rozenite on the stable Expo 55 / React Native 0.83 path.

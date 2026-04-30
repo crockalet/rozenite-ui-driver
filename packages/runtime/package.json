@@ -1,5 +1,5 @@
 {
-  "name": "rozenite-ui-driver-runtime",
+  "name": "@rozenite-ui-driver/runtime",
   "version": "0.0.0",
   "type": "module",
   "types": "./src/index.ts",

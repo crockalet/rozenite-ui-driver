@@ -5,7 +5,7 @@ import {
   InstrumentedTouchableOpacity,
   InstrumentedSwitch,
   InstrumentedText,
-} from "rozenite-ui-driver-runtime";
+} from "@rozenite-ui-driver/runtime";
 
 export const Example = () => (
   <>

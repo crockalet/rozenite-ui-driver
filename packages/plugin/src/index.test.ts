@@ -10,11 +10,11 @@ import {
   type UiDriverCapabilityMap,
   type UiDriverElementKind,
   type UiDriverElementSnapshot,
-} from "rozenite-ui-driver-runtime/capabilities";
+} from "@rozenite-ui-driver/runtime/capabilities";
 import {
   getUiDriverRegistry,
   resetUiDriverRegistryForTests,
-} from "rozenite-ui-driver-runtime/registry";
+} from "@rozenite-ui-driver/runtime/registry";
 
 import {
   clearText,

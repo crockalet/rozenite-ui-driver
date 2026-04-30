@@ -11,11 +11,11 @@
   },
   "dependencies": {
     "@rozenite-ui-driver/plugin": "workspace:*",
+    "@rozenite-ui-driver/runtime": "workspace:*",
     "expo": "55.0.15",
     "expo-dev-client": "55.0.27",
     "react": "19.2.0",
-    "react-native": "0.83.4",
-    "rozenite-ui-driver-runtime": "workspace:*"
+    "react-native": "0.83.4"
   },
   "devDependencies": {
     "@rozenite-ui-driver/babel-plugin": "workspace:*",

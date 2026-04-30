@@ -13,8 +13,8 @@
     "typecheck": "tsgo --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@rozenite/agent-bridge": "^1.7.0",
-    "rozenite-ui-driver-runtime": "workspace:*"
+    "@rozenite-ui-driver/runtime": "workspace:*",
+    "@rozenite/agent-bridge": "^1.7.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0"

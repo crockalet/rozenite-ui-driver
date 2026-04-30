@@ -15,7 +15,7 @@ import {
   InstrumentedText,
   InstrumentedTextInput,
   InstrumentedSwitch,
-} from "rozenite-ui-driver-runtime";
+} from "@rozenite-ui-driver/runtime";
 
 export function Example() {
   return (

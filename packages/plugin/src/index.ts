@@ -30,7 +30,7 @@ import {
 } from "./core";
 import { withAgentInteractionLogging } from "./logging";
 import { settleActionToolResult } from "./settle-action-feedback";
-import { getUiDriverRegistry } from "rozenite-ui-driver-runtime/registry";
+import { getUiDriverRegistry } from "@rozenite-ui-driver/runtime/registry";
 
 export * from "./core";
 export * from "./logging";

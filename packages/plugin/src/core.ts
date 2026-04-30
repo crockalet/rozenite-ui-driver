@@ -9,13 +9,13 @@ import {
   type UiDriverCapabilityReason,
   type UiDriverElementKind,
   type UiDriverElementSnapshot,
-} from "rozenite-ui-driver-runtime/capabilities";
+} from "@rozenite-ui-driver/runtime/capabilities";
 import {
   getUiDriverRegistry,
   type UiDriverRegistryChange,
   type UiDriverRegistry,
   type UiDriverRegistryEntry,
-} from "rozenite-ui-driver-runtime/registry";
+} from "@rozenite-ui-driver/runtime/registry";
 
 export const ROZENITE_UI_DRIVER_PLUGIN_ID = "@rozenite-ui-driver/plugin";
 export const UI_DRIVER_SELECTOR_MODES = ["exact", "contains", "regex"] as const;
