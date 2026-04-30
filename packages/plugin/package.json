@@ -1,6 +1,6 @@
 {
   "name": "@rozenite-ui-driver/plugin",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Rozenite UI driver agent tools and DevTools panel",
   "type": "module",
   "types": "./src/index.ts",

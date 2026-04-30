@@ -14,17 +14,17 @@ See the recorded walkthrough: [`docs/rozenite-ui-driver-demo.mp4`](./docs/rozeni
 
 ## Setup
 
-Install the package in your app, along with the usual Rozenite Metro integration if you are not already using it:
+Install the runtime and plugin packages in your app, plus the Babel plugin and usual Rozenite Metro integration:
 
 ```bash
-bun add rozenite-ui-driver
-bun add -d rozenite @rozenite/metro
+bun add @rozenite-ui-driver/runtime @rozenite-ui-driver/plugin
+bun add -d @rozenite-ui-driver/babel-plugin rozenite @rozenite/metro
 ```
 
 Mount the agent tools near the root of your app:
 
 ```tsx
-import { RozeniteUiDriverAgentTools } from "rozenite-ui-driver";
+import { RozeniteUiDriverAgentTools } from "@rozenite-ui-driver/plugin";
 
 export default function App() {
   return (
@@ -78,7 +78,7 @@ module.exports = function (api) {
             !filename.includes(`${path.sep}node_modules${path.sep}`)
           );
         },
-        plugins: [["rozenite-ui-driver/babel", { enabled: true }]],
+        plugins: [["@rozenite-ui-driver/babel-plugin", { enabled: true }]],
       },
     ],
   };
